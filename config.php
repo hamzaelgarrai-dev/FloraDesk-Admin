@@ -30,7 +30,6 @@ function getPdo(): PDO
 
         try {
             $pdo = new PDO($dsn , DB_USER , DB_PASS , $options);
-            echo "Connected with optimized settings!";
             
         } catch (PDOException $e) {
             echo $e->getMessage();

@@ -1,5 +1,5 @@
 <?php
-require __DIR__ . '/../config.php';
+
 
 function getPlantes($idCategorie = 0 , $search = ''){
     $sql = 'SELECT p.id, p.nom, p.prix, p.stock, p.seuil_alerte, c.nom AS categorie, (p.stock <= p.seuil_alerte) AS stock_critique 

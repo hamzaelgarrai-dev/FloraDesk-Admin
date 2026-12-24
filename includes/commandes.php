@@ -1,6 +1,6 @@
 <?php
 
-require __DIR__ . '/../config.php';
+
 
 
 function getCommandes($idClient = 0 , $statut){
