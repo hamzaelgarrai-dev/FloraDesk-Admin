@@ -67,7 +67,7 @@ function addPlante($nom , $prix , $stock , $seuil , $id_categorie){
 
 function updatePlante($id , $nom , $prix , $stock , $seuil , $id_categorie){
 
-$request = $pdo->prepare(
+$request = getPdo()->prepare(
     'UPDATE plante
     SET nom = :nom, prix = :prix , stock = :stock , seuil_alerte = seuil, id_categorie = id_categorie
     WHERE id = :id'
