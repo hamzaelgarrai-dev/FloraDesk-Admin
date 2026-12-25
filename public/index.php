@@ -4,9 +4,35 @@
 
 require __DIR__ . '/../config.php';
 require __DIR__ . '/../includes/plantes.php';
+require __DIR__ . '/../includes/stats.php';
+require __DIR__ . '/../includes/categories.php';
 
 
-$plantes = getPlantes();
+$idCategorie = (int) ($_GET['categorie'] ?? 0);
+$search      = $_GET['recherche'] ?? '';
+$tri         = $_GET['tri'] ?? 'nom_asc';
+
+if (!is_string($search)) { $search = ''; }
+if (!is_string($tri))    { $tri = 'nom_asc'; }
+$search = trim($search);
+
+
+$optionsTri = [
+    'nom_asc'    => 'Nom (A → Z)',
+    'nom_desc'   => 'Nom (Z → A)',
+    'prix_asc'   => 'Prix (croissant)',
+    'prix_desc'  => 'Prix (décroissant)',
+    'stock_asc'  => 'Stock (croissant)',
+    'stock_desc' => 'Stock (décroissant)',
+];
+
+$plantes    = getPlantes($idCategorie, $search, $tri);
+$categories = getCategories();
+
+$nbReferences = getReference();
+$unites = getTotalUnits();
+$valeur = getInventoryValue();
+$ca = getChiffreAffaires();
 
 
 require __DIR__ . '/../templates/header.php';
@@ -30,95 +56,45 @@ require __DIR__ . '/../templates/header.php';
               <use href="#arr" />
             </svg></a>
         </div>
-      
-        <!--weather aside-->
-        <aside aria-label="Weather"
-          class="grid w-full grid-cols-[auto_1fr] items-center gap-x-6 gap-y-1 rounded-2xl border border-line bg-card px-5 py-4 lg:w-auto lg:min-w-[340px]">
-          <!-- City search (always visible) -->
-          <form id="city-form" class="col-span-2 mb-2 flex gap-2">
-            <label class="search flex-1 bg-bg">
-              <svg class="i">
-                <use href="#pin" />
-              </svg>
-              <input id="city-input" placeholder="Search a city" aria-label="City"
-                class="w-full bg-transparent text-tx outline-none" />
-            </label>
-            <button id="city-submit" type="submit"
-              class="h-9 rounded-lg border border-line bg-raised px-3 font-medium text-tx transition hover:brightness-95 disabled:opacity-60">
-              Search
-            </button>
-          </form>
-      
-          <!-- Error (hidden until something fails) -->
-          <p id="weather-error-message" class="col-span-2 mb-1 hidden text-[#e0805e]"></p>
-      
-          <!-- Loader: replaces the weather data while a city is loading -->
-          <div id="weather-loader" class="col-span-2 hidden">
-            <div class="flex h-36 items-center justify-center">
-              <l-grid id="weather-loading" size="60" speed="1.5" color="black"></l-grid>
-            </div>
-          </div>
-      
-          <!-- Weather data: hidden while loading -->
-          <div id="weather-content" class="col-span-2">
-            <div class="grid grid-cols-[auto_1fr] items-center gap-x-6 gap-y-1">
-      
-              <p id="weather-city" class="col-span-2 mb-1 font-medium text-tx"></p>
-      
-              <div>
-                <b id="weather-temp" class="text-[32px] font-medium leading-none"></b>
-                <div id="weather-summary" class="mt-1 text-tx2"></div>
-              </div>
-      
-              <div class="grid gap-1 text-tx2">
-                <span class="flex items-center gap-2">
-                  <svg class="i">
-                    <use href="#wind" />
-                  </svg><span id="weather-wind"></span>
-                </span>
-                <span class="flex items-center gap-2">
-                  <svg class="i">
-                    <use href="#drop" />
-                  </svg><span id="weather-rain"></span>
-                </span>
-              </div>
-      
-              <div id="weather-note" class="col-span-2 mt-2 border-t border-line pt-3 text-tx2"></div>
-            </div>
-          </div>
-        </aside>
+    
       </section>
 
       <!-- Inventory statistics section -->
-      <section class="flex flex-col gap-4 md:flex-row  ">
-        <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
-          <span class="text-tx2">Plant references</span>
-          <b id="plantReference" class="mt-2 block text-[32px] font-medium leading-none">0</b>
-        </div>
+      <section class="flex flex-col gap-4 md:flex-row">
+    <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
+      <span class="text-tx2">Plant references</span>
+      <b class="mt-2 block text-[32px] font-medium leading-none">
+        <?= htmlspecialchars($nbReferences) ?>
+      </b>
+    </div>
 
-        <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
-          <span class="text-tx2">Total plants</span>
-          <b id="totalPlants" class="mt-2 block text-[32px] font-medium leading-none">0</b>
-        </div>
+    <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
+      <span class="text-tx2">Total units</span>
+      <b class="mt-2 block text-[32px] font-medium leading-none">
+        <?= htmlspecialchars($unites) ?>
+      </b>
+    </div>
 
-        <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
-          <span class="text-tx2">Total units</span>
-          <b id="totalUnits" class="mt-2 block text-[32px] font-medium leading-none">0</b>
-        </div>
+    <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
+      <span class="text-tx2">Inventory value</span>
+      <b class="mt-2 block text-[32px] font-medium leading-none">
+        <span><?= htmlspecialchars(number_format($valeur, 2, ',', ' ')) ?></span><small class="ml-1 text-base font-normal text-tx3">DH</small>
+      </b>
+    </div>
 
-        <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
-          <span class="text-tx2">Inventory value</span>
-          <b class="mt-2 block text-[32px] font-medium leading-none">
-            <span id="incomeValue">0</span><small class="ml-1 text-base font-normal text-tx3">DH</small>
-          </b>
-        </div>
-      </section>
+    <div class="min-w-0 flex-1 rounded-2xl border border-line bg-card px-6 py-5">
+      <span class="text-tx2">Revenue (delivered orders)</span>
+      <b class="mt-2 block text-[32px] font-medium leading-none">
+        <span><?= htmlspecialchars(number_format($ca, 2, ',', ' ')) ?></span><small class="ml-1 text-base font-normal text-tx3">DH</small>
+      </b>
+    </div>
+  </section>
 
       <!--plants inventory sections-->
-      <section id="inv" class="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <section id="inv" class="flex w-full flex-col gap-6">
 
               <!-- Plant inventory -->
-              <div class="panel">
+              <div class="panel w-full ">
 
               
                 <div class="flex items-center justify-between gap-4">
@@ -132,95 +108,96 @@ require __DIR__ . '/../templates/header.php';
                 </div>
 
                 
-                <div class="mb-5 mt-4 flex flex-wrap gap-2">
-                  <label class="search min-w-[200px] flex-1 bg-card">
-                    <svg class="i"><use href="#search" /></svg>
-                    <input
-                      id="searchInput"
-                      placeholder="Search by name"
-                      aria-label="Search plants"
-                      class="w-full bg-transparent text-tx outline-none"
-                    />
-                  </label>
+          <form method="get" action="/index.php#inv" class="mb-5 mt-4 flex flex-wrap gap-2">
+          <label class="search min-w-[200px] flex-1 bg-card">
+            <svg class="i"><use href="#search" /></svg>
+            <input name="recherche" value="<?= htmlspecialchars($search) ?>"
+                  placeholder="Rechercher par nom" aria-label="Rechercher une plante"
+                  class="w-full bg-transparent text-tx outline-none" />
+          </label>
 
-                  <select id="categorySelect" aria-label="Category" class="field">
-                    <option value="All">All categories</option>
-                  </select>
+          <select name="categorie" aria-label="Catégorie" class="field">
+            <option value="0">Toutes les catégories</option>
+            <?php foreach ($categories as $categorie): ?>
+              <option value="<?= htmlspecialchars($categorie['id']) ?>"
+                <?php if ($categorie['id'] == $idCategorie) { echo 'selected'; } ?>>
+                <?= htmlspecialchars($categorie['nom']) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
 
-                  <select id="sortSelect" aria-label="Sort by" class="field">
-                    <option value="">Sort by</option>
-                    <option value="name-asc">Name A to Z</option>
-                    <option value="name-desc">Name Z to A</option>
-                    <option value="price-asc">Price, low to high</option>
-                    <option value="price-desc">Price, high to low</option>
-                    <option value="quantity-asc">Stock, low to high</option>
-                    <option value="quantity-desc">Stock, high to low</option>
-                  </select>
-                </div>
+          <select name="tri" aria-label="Trier par" class="field">
+            <?php foreach ($optionsTri as $valeurTri => $libelle): ?>
+              <option value="<?= htmlspecialchars($valeurTri) ?>"
+                <?php if ($valeurTri == $tri) { echo 'selected'; } ?>>
+                <?= htmlspecialchars($libelle) ?>
+              </option>
+            <?php endforeach; ?>
+          </select>
+
+          <button type="submit"
+                  class="inline-flex h-9 items-center rounded-lg bg-ac px-4 font-medium text-acfg">Filtrer</button>
+                        </form>
 
 
                 <!--plants container grid-->
-                <div id="plants" class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
-                <p id="plant-error-message" class="mt-4 hidden rounded-lg border border-[#e0805e]/30 bg-[#e0805e]/10 px-4 py-3 text-[#e0805e]"></p>
+      <?php if (count($plantes) == 0): ?>
+      <p class="text-tx2">Aucune plante trouvée.</p>
+    <?php else: ?>
+      <div class="overflow-x-auto rounded-2xl border border-line bg-card">
+        <table class="w-full min-w-[760px] table-fixed text-left">
+          <thead>
+            <tr class="border-b border-line text-tx2">
+              <th class="px-6 py-3 font-medium">Nom</th>
+              <th class="px-6 py-3 font-medium">Catégorie</th>
+              <th class="w-32 px-6 py-3 text-right font-medium">Prix (DH)</th>
+              <th class="w-36 px-6 py-3 text-right font-medium">Stock</th>
+              <th class="w-60 px-6 py-3 text-right font-medium">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <?php foreach ($plantes as $plante): ?>
+              <tr class="border-b border-line last:border-b-0">
+                <td class="px-6 py-3 align-middle"><?= htmlspecialchars($plante['nom']) ?></td>
+                <td class="px-6 py-3 align-middle text-tx2"><?= htmlspecialchars($plante['categorie']) ?></td>
+                <td class="px-6 py-3 text-right align-middle"><?= htmlspecialchars(number_format($plante['prix'], 2, ',', ' ')) ?></td>
 
-                <nav id="pagination" aria-label="Pagination" class="mt-6 flex items-center justify-between gap-4">
-              <button
-                id="prev-page"
-                type="button"
-                class="h-9 shrink-0 rounded-lg border border-line bg-raised px-4 font-medium text-tx transition-colors hover:border-tx3 disabled:opacity-40"
-              >
-                Previous
-              </button>
+                <?php if ($plante['stock_critique']): ?>
+                  <td class="px-6 py-3 text-right align-middle font-medium text-bad">
+                    <?= htmlspecialchars($plante['stock']) ?> <span class="ml-1 text-xs">critique</span>
+                  </td>
+                <?php else: ?>
+                  <td class="px-6 py-3 text-right align-middle"><?= htmlspecialchars($plante['stock']) ?></td>
+                <?php endif; ?>
 
-              <div id="page-info" class="whitespace-nowrap text-tx2">0</div>
+                <td class="px-6 py-3 align-middle">
+                  <div class="flex items-center justify-end gap-2">
+                    <!-- Modifier : un simple lien vers le formulaire (la modification se fera en POST) -->
+                    <a href="/modifier.php?id=<?= htmlspecialchars($plante['id']) ?>"
+                       class="rounded-lg border border-line px-3 py-1 text-ac hover:bg-raised">Modifier</a>
 
-              <button
-                id="next-page"
-                type="button"
-                class="h-9 shrink-0 rounded-lg border border-line bg-raised px-4 font-medium text-tx transition-colors hover:border-tx3 disabled:opacity-40"
-              >
-                Next
-              </button>
-            </nav>
+                    <!-- Supprimer : un formulaire POST, avec une confirmation avant l'envoi -->
+                    <form method="post" action="/supprimer.php" class="m-0"
+                          onsubmit="return confirm('Supprimer cette plante ?');">
+                      <input type="hidden" name="id" value="<?= htmlspecialchars($plante['id']) ?>">
+                      <button type="submit"
+                              class="rounded-lg border border-line px-3 py-1 text-bad hover:bg-raised">Supprimer</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <?php endforeach; ?>
+          </tbody>
+        </table>
+      </div>
+    <?php endif; ?>
+
                 
               </div>
 
           
-            <!--stock alert and quick actions buttons-->
-            <aside class="grid gap-6">
-
-            <!-- Stock alert: fixed height, the list scrolls inside -->
-            <div class="panel flex h-[420px] flex-col">
-              <h2 class="flex shrink-0 items-center gap-2 text-lg font-medium leading-6">
-                <svg class="i text-bad"><use href="#warn" /></svg>Stock alert
-              </h2>
-              <p id="alert-text" class="shrink-0 text-tx2"></p>
-
-              <div
-                id="alert-list"
-                class="mt-4 grid min-h-0 flex-1 content-start gap-3 overflow-y-auto pr-2 [scrollbar-color:var(--tx3)_transparent] [scrollbar-width:thin]"
-              ></div>
-            </div>
-
-            <!-- Quick actions -->
-            <div class="panel">
-              <h2 class="mb-4 text-lg font-medium leading-6">Quick actions</h2>
-              <div class="grid grid-cols-2 gap-2">
-                <button data-open-form class="ghost !justify-start px-3">
-                  <svg class="i"><use href="#plus" /></svg>Add plant
-                </button>
-                <button class="ghost !justify-start px-3">
-                  <svg class="i"><use href="#bars" /></svg>Analytics
-                </button>
-                <button class="ghost !justify-start px-3">
-                  <svg class="i"><use href="#cloud" /></svg>Weather
-                </button>
-                <button class="ghost !justify-start px-3">
-                  <svg class="i"><use href="#dl" /></svg>Export CSV
-                </button>
-              </div>
-            </div>
-            </aside>
+            
+           
 
       </section>
 

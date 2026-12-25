@@ -1,7 +1,7 @@
 <?php
 
 
-function getPlantes($idCategorie = 0 , $search = ''){
+function getPlantes($idCategorie = 0 , $search = '', $tri = 'nom_asc'){
     $sql = 'SELECT p.id, p.nom, p.prix, p.stock, p.seuil_alerte, c.nom AS categorie, (p.stock <= p.seuil_alerte) AS stock_critique 
     FROM plante p
     JOIN categorie c ON c.id = p.id_categorie
@@ -11,7 +11,7 @@ function getPlantes($idCategorie = 0 , $search = ''){
     $values = [];
 
     if($idCategorie > 0){
-        $sql = $sql . 'AND p.id_categorie = :id_categorie';
+        $sql = $sql . ' AND p.id_categorie = :id_categorie';
         $values['id_categorie'] = $idCategorie;
     }
 
@@ -21,7 +21,20 @@ function getPlantes($idCategorie = 0 , $search = ''){
 
     }
 
-    $sql = $sql . ' ORDER BY p.nom';
+    $AvailabaleTri = [
+        'nom_asc'    => 'p.nom ASC',
+        'nom_desc'   => 'p.nom DESC',
+        'prix_asc'   => 'p.prix ASC',
+        'prix_desc'  => 'p.prix DESC',
+        'stock_asc'  => 'p.stock ASC',
+        'stock_desc' => 'p.stock DESC',
+    ];
+
+    if (!isset($AvailabaleTri[$tri])) {
+        $tri = 'nom_asc';
+    }
+
+    $sql = $sql . ' ORDER BY ' . $AvailabaleTri[$tri] . ', p.id';
 
     $request = getPdo()->prepare($sql);
     $request->execute($values);
@@ -69,8 +82,9 @@ function updatePlante($id , $nom , $prix , $stock , $seuil , $id_categorie){
 
 $request = getPdo()->prepare(
     'UPDATE plante
-    SET nom = :nom, prix = :prix , stock = :stock , seuil_alerte = seuil, id_categorie = id_categorie
-    WHERE id = :id'
+     SET nom = :nom, prix = :prix, stock = :stock,
+     seuil_alerte = :seuil, id_categorie = :id_categorie
+     WHERE id = :id'
 );
 
 $request->execute([

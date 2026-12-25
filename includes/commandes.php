@@ -3,7 +3,7 @@
 
 
 
-function getCommandes($idClient = 0 , $statut){
+function getCommandes($idClient = 0, $statut = ''){
     $sql = 'SELECT co.id, co.date_commande, co.statut, c.nom AS client,
                    SUM(lc.quantite * lc.prix_unitaire) AS total
             FROM commande co
