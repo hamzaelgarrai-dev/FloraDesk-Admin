@@ -53,7 +53,7 @@ require __DIR__ . '/../templates/header.php';
 
       <?php if ($erreur != ''): ?>
         <p class="rounded-lg border border-line bg-card px-4 py-3 text-bad"><?= htmlspecialchars($erreur) ?></p>
-    <?php endif; ?>
+      <?php endif; ?>
 
     
       <!-- Page title and weather section -->
