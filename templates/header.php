@@ -96,14 +96,17 @@
     </svg>
 
     <header
-      class="flex h-16 items-center gap-6 border-b border-line px-4 lg:px-8"
+      class="flex justify-between h-16 items-center gap-6 border-b border-line px-4 lg:px-8"
     >
+  
       <a href="/index.php" class="flex items-center gap-2 text-lg font-semibold"
         ><svg class="i !size-5 text-ac"><use href="#leaf" /></svg>FloraDesk</a
       >
 
-      <nav class="flex items-center gap-4 text-tx2">
-        <a href="/index.php" class="hover:text-tx">Plantes</a>
-        <a href="/commandes.php" class="hover:text-tx">Commandes</a>
-      </nav>
+      
+
+      <a href="/ajouter.php"
+                    class="inline-flex h-9 items-center gap-2 rounded-lg bg-ac px-4 font-medium text-acfg transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ac">
+                    <svg class="i"><use href="#plus" /></svg>Add Plante
+                  </a>
     </header>
